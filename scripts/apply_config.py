@@ -102,6 +102,7 @@ def load_payload(args):
 
     clean = {}
     for key in ("id", "name", "url", "pkg", "type", "version_code", "version_name",
+                "app_status_color", "app_splash_color", "app_offline_text", "app_orientation",
                 "icon_b64", "icon_url"):
         if key in raw and raw[key] is not None:
             val = str(raw[key]).strip()
@@ -164,6 +165,11 @@ def write_android(cfg):
         "baseUrl=" + cfg["url"],
         "versionCode=" + str(vcode),
         "versionName=" + vname,
+        # HIS 16 Dec: إعدادات التطبيق (اتجاه/ألوان/نص الأوفلاين) بتيجي من المشروع.
+        "appStatusColor=" + str(cfg.get("app_status_color") or "#070A0F"),
+        "appSplashColor=" + str(cfg.get("app_splash_color") or "#070A0F"),
+        "appOfflineText=" + str(cfg.get("app_offline_text") or ""),
+        "appOrientation=" + str(cfg.get("app_orientation") or "auto"),
     ]
     with open(ANDROID_CFG, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
