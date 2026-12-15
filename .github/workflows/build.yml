@@ -159,7 +159,9 @@ jobs:
 
       - name: بناء APK
         working-directory: android
-        run: ./gradlew --no-daemon --stacktrace assembleRelease
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace assembleRelease
 
       - name: جهّز الملف
         run: |
