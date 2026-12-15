@@ -111,7 +111,7 @@ def load_payload(args):
     # إعدادات التطبيق بتيجي كـobject واحد من اللوحة.
     app = raw.get("app")
     if isinstance(app, dict):
-        for k in ("status_color", "splash_color", "offline_text", "orientation", "splash_url"):
+        for k in ("status_color", "splash_color", "offline_text", "orientation", "splash_url", "source"):
             v = app.get(k)
             if v is not None and str(v).strip():
                 clean["app_" + k] = str(v).strip()
@@ -160,6 +160,7 @@ def normalize(payload):
         "app_splash_color": payload.get("app_splash_color", ""),
         "app_offline_text": payload.get("app_offline_text", ""),
         "app_orientation": payload.get("app_orientation", ""),
+        "app_source": payload.get("app_source", ""),
     }
 
 
@@ -181,6 +182,7 @@ def write_android(cfg):
         "appSplashColor=" + str(cfg.get("app_splash_color") or "#070A0F"),
         "appOfflineText=" + str(cfg.get("app_offline_text") or ""),
         "appOrientation=" + str(cfg.get("app_orientation") or "auto"),
+        "appSource=" + (str(cfg.get("app_source") or "link")),
     ]
     with open(ANDROID_CFG, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
