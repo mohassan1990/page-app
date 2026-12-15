@@ -124,6 +124,23 @@ jobs:
           PYTHONIOENCODING: utf-8
         run: python3 scripts/apply_config.py
 
+      # HIS 16 Dec: لو المشروع bundled، ملفات الموقع بتتحط جوه الـAPK في assets/www.
+      - name: جهّز ملفات التطبيق (bundled)
+        run: |
+          SRC=$(grep -E '^appSource=' android/app-config.properties | head -1 | cut -d= -f2 | tr -d ' \r')
+          echo "appSource=$SRC"
+          if [ "$SRC" = "bundled" ]; then
+            if [ -d site ] && [ -f site/index.html ]; then
+              mkdir -p android/app/src/main/assets
+              rm -rf android/app/src/main/assets/www
+              cp -r site android/app/src/main/assets/www
+              echo "bundled files: $(find android/app/src/main/assets/www -type f | wc -l)"
+            else
+              echo "::error::الطلب bundled بس مفيش site/index.html في الريبو"
+              exit 1
+            fi
+          fi
+
       - name: حدد طريقة التوقيع
         id: sign
         run: |
