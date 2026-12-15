@@ -156,6 +156,10 @@ def normalize(payload):
         "version_name": payload.get("version_name", ""),
         "icon_b64": payload.get("icon_b64", ""),
         "icon_url": payload.get("icon_url", ""),
+        "app_status_color": payload.get("app_status_color", ""),
+        "app_splash_color": payload.get("app_splash_color", ""),
+        "app_offline_text": payload.get("app_offline_text", ""),
+        "app_orientation": payload.get("app_orientation", ""),
     }
 
 
