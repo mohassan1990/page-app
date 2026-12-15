@@ -28,6 +28,15 @@ import argparse
 import base64
 import json
 import os
+import sys
+
+# HIS 15 Dec: على ويندوز الكونسول بيبقى cp1252، فطبع أي عربي كان بيرمي UnicodeEncodeError
+# ويكسّر الـjob. بنجبر المخرجات على UTF-8 مع بديل آمن.
+try:
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    sys.stderr.reconfigure(encoding='utf-8', errors='replace')
+except Exception:
+    pass
 import re
 import sys
 
