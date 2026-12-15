@@ -50,6 +50,11 @@ android {
         versionName = appVersionName
         resValue("string", "app_name", resEscape(appName))
         resValue("string", "base_url", resEscape(baseUrl))
+        // HIS 16 Dec: إعدادات التطبيق من المشروع.
+        resValue("string", "app_status_color", resEscape(cfg("appStatusColor", "#070A0F")))
+        resValue("string", "app_splash_color", resEscape(cfg("appSplashColor", "#070A0F")))
+        resValue("string", "app_offline_text", resEscape(cfg("appOfflineText", "")))
+        resValue("string", "app_orientation", resEscape(cfg("appOrientation", "auto")))
     }
 
     signingConfigs {
