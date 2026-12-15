@@ -30,6 +30,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.isVisible
+import androidx.webkit.WebViewAssetLoader
 
 /**
  * تطبيق «صفحة»: نافذة WebView نظيفة على لينك واحد.
@@ -46,8 +47,19 @@ class MainActivity : ComponentActivity() {
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
     private var lastBackPress = 0L
 
+    /** bundled: الملفات جوّه الـAPK وبتتقدم من https://appassets.androidplatform.net. */
+    private val bundled: Boolean
+        get() = getString(R.string.app_source).trim().equals("bundled", true)
+
+    private val assetLoader: WebViewAssetLoader by lazy {
+        WebViewAssetLoader.Builder()
+            .addPathHandler("/", WebViewAssetLoader.AssetsPathHandler(this))
+            .build()
+    }
+
     private val startUrl: String
         get() {
+            if (bundled) return "https://appassets.androidplatform.net/index.html"
             val raw = getString(R.string.base_url).trim()
             return when {
                 raw.startsWith("http://") || raw.startsWith("https://") -> raw
@@ -162,6 +174,17 @@ class MainActivity : ComponentActivity() {
                 view: WebView,
                 request: WebResourceRequest
             ): Boolean = handleUrl(request.url)
+
+            override fun shouldInterceptRequest(
+                view: WebView,
+                request: WebResourceRequest
+            ): WebResourceResponse? {
+                if (bundled) {
+                    val r = assetLoader.shouldInterceptRequest(request.url)
+                    if (r != null) return r
+                }
+                return super.shouldInterceptRequest(view, request)
+            }
 
             override fun onPageFinished(view: WebView, url: String) {
                 swipe.isRefreshing = false
