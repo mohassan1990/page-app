@@ -59,6 +59,8 @@ android {
                 storePassword = ks("storePassword")
                 keyAlias = ks("keyAlias")
                 keyPassword = ks("keyPassword")
+                // HIS 16 Dec: مفاتيح المشاريع الجديدة PKCS12 مش JKS، لازم النوع يتحدد.
+                storeType = ks("storeType") ?: "JKS"
             }
         }
     }
