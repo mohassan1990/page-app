@@ -69,6 +69,9 @@ class MainActivity : ComponentActivity() {
         webView = findViewById(R.id.webview)
         offline = findViewById(R.id.offline)
 
+        // HIS 16 Dec: إعدادات التطبيق من اللوحة (اتجاه، ألوان، نص الأوفلاين).
+        applyAppSettings()
+
         swipe.scrollableChild = webView
         swipe.setColorSchemeColors(Color.parseColor("#2F7CF6"))
         swipe.setOnRefreshListener { webView.reload() }
@@ -92,6 +95,37 @@ class MainActivity : ComponentActivity() {
             if (webView.url.isNullOrEmpty()) loadStart()
         } else {
             loadStart()
+        }
+    }
+
+    /** إعدادات التطبيق اللي بتتحدد من اللوحة وقت البناء. */
+    private fun applyAppSettings() {
+        val orient = getString(R.string.app_orientation).trim().lowercase()
+        requestedOrientation = when (orient) {
+            "portrait" -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            "landscape" -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+            else -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        }
+        val splash = safeColor(getString(R.string.app_splash_color), Color.parseColor("#070A0F"))
+        val status = safeColor(getString(R.string.app_status_color), Color.parseColor("#070A0F"))
+        root.setBackgroundColor(splash)
+        try {
+            @Suppress("DEPRECATION")
+            window.statusBarColor = status
+        } catch (e: Exception) {
+        }
+        val txt = getString(R.string.app_offline_text).trim()
+        if (txt.isNotEmpty()) {
+            val tv = findViewById<android.widget.TextView>(R.id.offline_body)
+            tv?.text = txt
+        }
+    }
+
+    private fun safeColor(value: String, fallback: Int): Int {
+        return try {
+            Color.parseColor(value.trim())
+        } catch (e: Exception) {
+            fallback
         }
     }
 
