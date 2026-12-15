@@ -100,17 +100,28 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
-
+      # HIS 15 Dec: شلنا android-actions/setup-android@v3 لأنه بيدوّر على باكدج قديم اسمه tools
+      # (Warning: Failed to find package 'tools') وبيفشل الـjob قبل البناء.
+      # الـrunner فيه Android SDK و cmdline-tools جاهزين، فبنستخدم sdkmanager مباشرة.
       - name: ثبّت مكونات Android SDK
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          SDKMANAGER="$(command -v sdkmanager || true)"
+          if [ -z "$SDKMANAGER" ]; then
+            SDKMANAGER="$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)"
+          fi
+          if [ -z "$SDKMANAGER" ]; then
+            SDKMANAGER="$(ls -d "$ANDROID_SDK_ROOT"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)"
+          fi
+          echo "sdkmanager: $SDKMANAGER"
+          test -n "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: اكتب إعدادات التطبيق
         env:
           PAYLOAD: ${{ toJSON(github.event.client_payload) }}
           INPUTS: ${{ toJSON(inputs) }}
+          PYTHONIOENCODING: utf-8
         run: python3 scripts/apply_config.py
 
       - name: حدد طريقة التوقيع
@@ -183,6 +194,7 @@ jobs:
         env:
           PAYLOAD: ${{ toJSON(github.event.client_payload) }}
           INPUTS: ${{ toJSON(inputs) }}
+          PYTHONIOENCODING: utf-8
         run: python scripts/apply_config.py
 
       - name: ثبّت الحزم
