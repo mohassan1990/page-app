@@ -141,12 +141,21 @@ jobs:
       - name: جهّز مفتاح التوقيع
         if: ${{ steps.sign.outputs.mode == 'release' }}
         run: |
-          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          KS="$RUNNER_TEMP/release.ks"
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$KS"
+          # HIS 16 Dec: المفتاح ممكن يكون JKS (page-app) أو PKCS12 (مشاريع جديدة).
+          HEAD=$(od -An -tx1 -N2 "$KS" | tr -d ' \n')
+          if [ "$HEAD" = "3082" ]; then STORE_TYPE=PKCS12; else STORE_TYPE=JKS; fi
+          # الـalias الحقيقي من الملف نفسه، عشان لو الأسرار فيها اسم قديم مايفشلش البناء.
+          REAL_ALIAS=$(keytool -list -keystore "$KS" -storepass "$KS_PASS" -storetype "$STORE_TYPE" 2>/dev/null | awk -F, '/PrivateKeyEntry/{gsub(/^ +| +$/,"",$1); print $1; exit}')
+          if [ -z "$REAL_ALIAS" ]; then REAL_ALIAS="$KEY_ALIAS"; fi
+          echo "keystore type: $STORE_TYPE · alias: $REAL_ALIAS"
           {
-            echo "storeFile=$RUNNER_TEMP/release.jks"
+            echo "storeFile=$KS"
             echo "storePassword=$KS_PASS"
-            echo "keyAlias=$KEY_ALIAS"
+            echo "keyAlias=$REAL_ALIAS"
             echo "keyPassword=$KEY_PASS"
+            echo "storeType=$STORE_TYPE"
           } > android/keystore.properties
           chmod 600 android/keystore.properties
           echo "keystore: جاهز"
