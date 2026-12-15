@@ -55,6 +55,8 @@ android {
         resValue("string", "app_splash_color", resEscape(cfg("appSplashColor", "#070A0F")))
         resValue("string", "app_offline_text", resEscape(cfg("appOfflineText", "")))
         resValue("string", "app_orientation", resEscape(cfg("appOrientation", "auto")))
+        // HIS 16 Dec: مصدر التطبيق — link (بيفتح لينك) أو bundled (ملفات جوه الـAPK).
+        resValue("string", "app_source", resEscape(cfg("appSource", "link")))
     }
 
     signingConfigs {
@@ -106,4 +108,5 @@ dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.activity:activity-ktx:1.9.3")
     implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
+    implementation("androidx.webkit:webkit:1.11.0")
 }
