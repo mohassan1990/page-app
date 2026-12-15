@@ -108,6 +108,13 @@ def load_payload(args):
             val = str(raw[key]).strip()
             if val:
                 clean[key] = val
+    # إعدادات التطبيق بتيجي كـobject واحد من اللوحة.
+    app = raw.get("app")
+    if isinstance(app, dict):
+        for k in ("status_color", "splash_color", "offline_text", "orientation", "splash_url"):
+            v = app.get(k)
+            if v is not None and str(v).strip():
+                clean["app_" + k] = str(v).strip()
     return clean
 
 
