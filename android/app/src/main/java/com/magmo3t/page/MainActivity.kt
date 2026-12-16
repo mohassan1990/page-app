@@ -42,6 +42,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var swipe: SwipeRefresh
     private lateinit var webView: WebView
     private lateinit var offline: View
+    private var splashImg: android.widget.ImageView? = null
 
     private var fullscreenView: View? = null
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
@@ -126,11 +127,40 @@ class MainActivity : ComponentActivity() {
             window.statusBarColor = status
         } catch (e: Exception) {
         }
+        applySplashImage()
         val txt = getString(R.string.app_offline_text).trim()
         if (txt.isNotEmpty()) {
             val tv = findViewById<android.widget.TextView>(R.id.offline_body)
             tv?.text = txt
         }
+    }
+
+    /** HIS 16 Dec: صورة البداية محطوطة جوه الـAPK وقت البناء، فبتشتغل من غير نت. */
+    private fun applySplashImage() {
+        val iv = findViewById<android.widget.ImageView>(R.id.splash_img) ?: return
+        splashImg = iv
+        val name = try { getString(R.string.app_splash_asset).trim() } catch (e: Exception) { "" }
+        if (name.isEmpty()) {
+            iv.isVisible = false
+            return
+        }
+        try {
+            assets.open(name).use { stream ->
+                val bmp = android.graphics.BitmapFactory.decodeStream(stream)
+                if (bmp == null) {
+                    iv.isVisible = false
+                } else {
+                    iv.setImageBitmap(bmp)
+                    iv.isVisible = true
+                }
+            }
+        } catch (e: Exception) {
+            iv.isVisible = false
+        }
+    }
+
+    private fun hideSplash() {
+        splashImg?.isVisible = false
     }
 
     private fun safeColor(value: String, fallback: Int): Int {
@@ -188,6 +218,7 @@ class MainActivity : ComponentActivity() {
 
             override fun onPageFinished(view: WebView, url: String) {
                 swipe.isRefreshing = false
+                hideSplash()
                 if (url.startsWith("http")) {
                     offline.isVisible = false
                     swipe.isVisible = true
@@ -296,6 +327,7 @@ class MainActivity : ComponentActivity() {
     // ---------------------------------------------------------------- ui
 
     private fun showOffline() {
+        hideSplash()
         swipe.isVisible = false
         offline.isVisible = true
         offline.requestFocus()
