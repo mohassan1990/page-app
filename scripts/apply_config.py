@@ -111,7 +111,7 @@ def load_payload(args):
     # إعدادات التطبيق بتيجي كـobject واحد من اللوحة.
     app = raw.get("app")
     if isinstance(app, dict):
-        for k in ("status_color", "splash_color", "offline_text", "orientation", "splash_url", "source"):
+        for k in ("status_color", "splash_color", "offline_text", "orientation", "splash_url", "splash_abs", "source"):
             v = app.get(k)
             if v is not None and str(v).strip():
                 clean["app_" + k] = str(v).strip()
@@ -161,7 +161,55 @@ def normalize(payload):
         "app_offline_text": payload.get("app_offline_text", ""),
         "app_orientation": payload.get("app_orientation", ""),
         "app_source": payload.get("app_source", ""),
+        "app_splash_url": payload.get("app_splash_url", ""),
+        "app_splash_abs": payload.get("app_splash_abs", ""),
+        "app_splash_asset": "",
     }
+
+
+SPLASH_ASSET = "splash.img"
+
+
+def splash_path():
+    return os.path.join(ROOT, "android", "app", "src", "main", "assets", SPLASH_ASSET)
+
+
+def fetch_splash(cfg):
+    """HIS 16 Dec: صورة البداية من المكتبة بتتحط جوه الـAPK، فبتشتغل من غير نت.
+    مفيش صورة أو التحميل فشل -> بترجع فاضية والتطبيق يرجع للون زي الأول."""
+    path = splash_path()
+    try:
+        if os.path.exists(path):
+            os.remove(path)
+    except Exception:
+        pass
+    url = (cfg.get("app_splash_abs") or cfg.get("app_splash_url") or "").strip()
+    if url == "":
+        return ""
+    if not url.lower().startswith(("http://", "https://")):
+        m = re.match(r"^(https?)://([^/]+)", cfg["url"], re.I)
+        base = (m.group(1) + "://" + m.group(2)) if m else cfg["url"].rstrip("/")
+        url = base + "/" + url.lstrip("/")
+    import urllib.request
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "page-app-build"})
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            raw = resp.read(4 * 1024 * 1024 + 1)
+    except Exception as exc:
+        print("WARN: صورة البداية مش راضية تتحمل من %s : %s" % (url, exc))
+        return ""
+    if len(raw) > 4 * 1024 * 1024:
+        print("WARN: صورة البداية أكبر من 4 ميجا، اتلغت")
+        return ""
+    if not (raw.startswith(b"\x89PNG") or raw.startswith(b"\xff\xd8\xff")
+            or raw[:4] == b"RIFF" or raw[:3] == b"GIF"):
+        print("WARN: اللي رجع من لينك صورة البداية مش صورة، اتلغى")
+        return ""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "wb") as fh:
+        fh.write(raw)
+    print("splash : %d bytes من %s" % (len(raw), url))
+    return SPLASH_ASSET
 
 
 def write_android(cfg):
@@ -183,6 +231,8 @@ def write_android(cfg):
         "appOfflineText=" + str(cfg.get("app_offline_text") or ""),
         "appOrientation=" + str(cfg.get("app_orientation") or "auto"),
         "appSource=" + (str(cfg.get("app_source") or "link")),
+        # HIS 16 Dec: اسم صورة البداية جوه assets، فاضي = لون بس.
+        "appSplashAsset=" + str(cfg.get("app_splash_asset") or ""),
     ]
     with open(ANDROID_CFG, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
@@ -278,6 +328,7 @@ def main():
     args = ap.parse_args()
 
     cfg = normalize(load_payload(args))
+    cfg["app_splash_asset"] = fetch_splash(cfg)
     vcode, vname = write_android(cfg)
     write_windows(cfg)
     icon_bytes = None
