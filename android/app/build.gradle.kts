@@ -57,6 +57,8 @@ android {
         resValue("string", "app_orientation", resEscape(cfg("appOrientation", "auto")))
         // HIS 16 Dec: مصدر التطبيق — link (بيفتح لينك) أو bundled (ملفات جوه الـAPK).
         resValue("string", "app_source", resEscape(cfg("appSource", "link")))
+        // HIS 16 Dec: صورة البداية من المشروع (اسمها جوه assets، فاضي = لون بس).
+        resValue("string", "app_splash_asset", resEscape(cfg("appSplashAsset", "")))
     }
 
     signingConfigs {
