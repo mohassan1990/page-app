@@ -111,7 +111,7 @@ def load_payload(args):
     # إعدادات التطبيق بتيجي كـobject واحد من اللوحة.
     app = raw.get("app")
     if isinstance(app, dict):
-        for k in ("status_color", "splash_color", "offline_text", "orientation", "splash_url", "splash_abs", "source"):
+        for k in ("status_color", "splash_color", "offline_text", "orientation", "splash_url", "splash_abs", "splash_asset", "source"):
             v = app.get(k)
             if v is not None and str(v).strip():
                 clean["app_" + k] = str(v).strip()
@@ -178,6 +178,10 @@ def fetch_splash(cfg):
     """HIS 16 Dec: صورة البداية من المكتبة بتتحط جوه الـAPK، فبتشتغل من غير نت.
     مفيش صورة أو التحميل فشل -> بترجع فاضية والتطبيق يرجع للون زي الأول."""
     path = splash_path()
+    # اللوحة بترفع الصورة للريبو قبل البناء، فبنلاقيها هنا جاهزة.
+    if cfg.get("app_splash_asset") and os.path.exists(path):
+        print("splash : موجود في الريبو (%d bytes)" % os.path.getsize(path))
+        return SPLASH_ASSET
     try:
         if os.path.exists(path):
             os.remove(path)
