@@ -163,7 +163,7 @@ def normalize(payload):
         "app_source": payload.get("app_source", ""),
         "app_splash_url": payload.get("app_splash_url", ""),
         "app_splash_abs": payload.get("app_splash_abs", ""),
-        "app_splash_asset": "",
+        "app_splash_asset": payload.get("app_splash_asset", ""),
     }
 
 
@@ -189,6 +189,7 @@ def fetch_splash(cfg):
         pass
     url = (cfg.get("app_splash_abs") or cfg.get("app_splash_url") or "").strip()
     if url == "":
+        print("splash : مفيش صورة بداية، التطبيق هيستخدم اللون بس")
         return ""
     if not url.lower().startswith(("http://", "https://")):
         m = re.match(r"^(https?)://([^/]+)", cfg["url"], re.I)
