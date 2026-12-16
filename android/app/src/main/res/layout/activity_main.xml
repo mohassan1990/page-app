@@ -18,6 +18,17 @@
             android:scrollbars="vertical" />
     </com.magmo3t.page.SwipeRefresh>
 
+    <!-- HIS 16 Dec: صورة البداية من المشروع، بتختفي أول ما الصفحة تخلص تحميل. -->
+    <ImageView
+        android:id="@+id/splash_img"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:adjustViewBounds="true"
+        android:contentDescription="@string/app_name"
+        android:padding="40dp"
+        android:scaleType="centerInside"
+        android:visibility="gone" />
+
     <LinearLayout
         android:id="@+id/offline"
         android:layout_width="match_parent"
